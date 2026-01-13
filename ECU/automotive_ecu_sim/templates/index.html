@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Automotive ECU Simulator</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #0f172a;
+            color: white;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .panel {
+            background-color: #1e293b;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .on { background-color: #22c55e; }
+        .off { background-color: #ef4444; }
+
+        .data-box {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+        }
+
+        .value {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .label {
+            color: #94a3b8;
+            text-align: center;
+        }
+
+        input[type=range] {
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <h1>🚗 Automotive ECU Logic Simulator</h1>
+
+    <!-- ECU CONTROL PANEL -->
+    <div class="panel">
+        <h2>ECU Control</h2>
+        <button class="on" onclick="ignitionOn()">Ignition ON</button>
+        <button class="off" onclick="ignitionOff()">Ignition OFF</button>
+        <button class="on" onclick="engineOn()">Engine START</button>
+        <button class="off" onclick="engineOff()">Engine STOP</button>
+
+        <p id="ecuStatus">Status: Ignition OFF | Engine OFF</p>
+    </div>
+
+    <!-- VEHICLE DATA -->
+    <div class="panel">
+        <h2>Vehicle Parameters</h2>
+
+        <div class="data-box">
+            <div>
+                <div class="value" id="speed">0</div>
+                <div class="label">Speed (km/h)</div>
+            </div>
+
+            <div>
+                <div class="value" id="rpm">0</div>
+                <div class="label">RPM</div>
+            </div>
+        </div>
+
+        <br>
+        <label>Accelerator (Throttle)</label>
+        <input type="range" min="0" max="120" value="0"
+               oninput="setSpeed(this.value)">
+    </div>
+</div>
+
+<script>
+    function ignitionOn() {
+        fetch('/ignition/on')
+            .then(res => res.json())
+            .then(data => updateStatus(data));
+    }
+
+    function ignitionOff() {
+        fetch('/ignition/off')
+            .then(res => res.json())
+            .then(data => updateStatus(data));
+    }
+
+    function engineOn() {
+        fetch('/engine/on')
+            .then(res => res.json())
+            .then(data => updateStatus(data));
+    }
+
+    function engineOff() {
+        fetch('/engine/off')
+            .then(res => res.json())
+            .then(data => updateStatus(data));
+    }
+
+    function setSpeed(value) {
+        fetch(`/speed/${value}`)
+            .then(res => res.json())
+            .then(data => updateStatus(data));
+    }
+
+    function updateStatus(data) {
+        document.getElementById("ecuStatus").innerText =
+            `Status: Ignition ${data.ignition} | Engine ${data.engine}`;
+
+        document.getElementById("speed").innerText = data.speed;
+        document.getElementById("rpm").innerText = data.rpm;
+    }
+</script>
+
+</body>
+</html>
